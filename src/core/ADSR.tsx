@@ -1,33 +1,31 @@
 /** @jsxImportSource . */
 
-import { Group } from "./Group";
-import type { MyAudioNodes } from "./jsx-runtime";
+import { Gain } from "./Gain";
+import type { AudioChildren } from "./jsx-runtime";
 
 type ADSRProps = {
-	time: number;
 	attackDur: number;
 	peakVol?: number;
 	decayDur: number;
-	sustainVol: number;
+	sustainVol?: number;
 	sustainDur?: number;
 	releaseDur?: number;
-	children: MyAudioNodes;
+	children: AudioChildren;
 };
 
 export const ADSR = ({
-	time,
 	attackDur,
 	peakVol = 1,
 	decayDur,
-	sustainVol,
+	sustainVol = 0,
 	sustainDur = 0,
 	releaseDur = 0,
 	children,
 }: ADSRProps) => {
 	return (
-		<Group
+		<Gain
 			volume={[
-				[time, 0],
+				[0, 0],
 				[attackDur, peakVol],
 				[decayDur, sustainVol],
 				[sustainDur, sustainVol],
@@ -35,6 +33,6 @@ export const ADSR = ({
 			]}
 		>
 			{children}
-		</Group>
+		</Gain>
 	);
 };

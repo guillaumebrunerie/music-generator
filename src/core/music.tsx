@@ -1,27 +1,41 @@
 /** @jsxImportSource . */
 
-import { Boom, Boom2 } from "./Boom";
-import { Group } from "./Group";
+import { Boom, Boom2, HiHat, KickDrum, SnareDrum } from "./Boom";
+import { Gain } from "./Gain";
 import { createAudioRoot } from "./play";
+import { Schedule } from "./Schedule";
 
 const Piece = () => {
 	// @refresh reset
 	return (
-		<Group
-			volume={[
-				[0, 1],
-				[4, 1],
-			]}
-		>
-			<Boom note="C" t={0} />
-			<Boom note="C" t={1} />
-			<Boom2 t={2} />
-			<Boom note="C" t={3} />
-			<Boom note="C" t={4} />
-			<Boom note="C" t={5} />
-			{/* <Boom note="D" t={1} /> */}
-			{/* <Boom note="C" t={1.5} /> */}
-		</Group>
+		<Gain>
+			<Schedule t={0}>
+				<KickDrum />
+			</Schedule>
+			<Schedule t={1}>
+				<KickDrum />
+				<SnareDrum />
+			</Schedule>
+			<Schedule t={2}>
+				<KickDrum />
+			</Schedule>
+			<Schedule t={3}>
+				<KickDrum />
+				<SnareDrum />
+			</Schedule>
+			<Schedule t={0.5}>
+				<HiHat />
+			</Schedule>
+			<Schedule t={1.5}>
+				<HiHat />
+			</Schedule>
+			<Schedule t={2.5}>
+				<HiHat />
+			</Schedule>
+			<Schedule t={3.5}>
+				<HiHat />
+			</Schedule>
+		</Gain>
 	);
 };
 

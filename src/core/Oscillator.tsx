@@ -3,7 +3,7 @@
 import { setAudioParam, type VaryingNumber } from "./audioParam";
 
 type OscillatorProps = {
-	type: "sine";
+	type: OscillatorType;
 	frequency: VaryingNumber;
 };
 
@@ -13,9 +13,6 @@ export const Oscillator = (
 ) => {
 	const osc = ctx.createOscillator();
 	osc.type = type;
-	if (typeof frequency === "number") {
-		osc.frequency.value = frequency;
-	}
 	return (
 		<node
 			node={osc}

@@ -1,14 +1,17 @@
 /** @jsxImportSource . */
 
 import { setAudioParam, type VaryingNumber } from "./audioParam";
-import { toArray, type MyAudioNodes } from "./jsx-runtime";
+import { toArray, type AudioChildren } from "./jsx-runtime";
 
 type GroupProps = {
-	volume: VaryingNumber;
-	children: MyAudioNodes;
+	volume?: VaryingNumber;
+	children: AudioChildren;
 };
 
-export const Group = ({ volume, children }: GroupProps, ctx: AudioContext) => {
+export const Gain = (
+	{ volume = 1, children }: GroupProps,
+	ctx: AudioContext,
+) => {
 	const gain = ctx.createGain();
 
 	for (const child of toArray(children)) {

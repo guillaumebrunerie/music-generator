@@ -1,8 +1,9 @@
 /** @jsxImportSource . */
 
 import { ADSR } from "./ADSR";
-import { Noise } from "./Noise";
+import { WhiteNoise } from "./WhiteNoise";
 import { Oscillator } from "./Oscillator";
+import { Gain } from "./Gain";
 
 type Note = "C" | "D";
 
@@ -17,10 +18,9 @@ const getFrequency = (note: Note): number => {
 
 type BoomProps = {
 	note: Note;
-	t: number;
 };
 
-export const Boom = ({ t, note }: BoomProps) => {
+export const Boom = ({ note }: BoomProps) => {
 	// <ADSR time={t} attackMs={5} decayMs={150} sustainVolume={0}>
 	// 	<Noise />
 	// 	<Group volume={0.5}>
@@ -31,17 +31,11 @@ export const Boom = ({ t, note }: BoomProps) => {
 	// 	<Noise />
 	// </ADSR>
 	return (
-		<ADSR
-			time={t}
-			attackDur={0.05}
-			decayDur={0.2}
-			sustainVol={0.5}
-			sustainDur={0.5}
-		>
+		<ADSR attackDur={0.05} decayDur={0.2} sustainVol={0.5} sustainDur={0.5}>
 			<Oscillator
-				type="sine"
+				type="sawtooth"
 				frequency={[
-					[t, 100],
+					[0, 100],
 					[0.5, getFrequency(note)],
 				]}
 			/>
@@ -61,8 +55,41 @@ export const Boom = ({ t, note }: BoomProps) => {
 // 	<Oscillator type="sine" frequency={getFrequency(note)} />
 // </ADSR>
 
-export const Boom2 = ({ t }: { t: number }) => (
-	<ADSR time={t} attackDur={0.002} decayDur={0.05} sustainVol={0}>
-		<Noise />
+export const Boom2 = () => (
+	<ADSR attackDur={0.002} decayDur={0.05} sustainVol={0}>
+		<WhiteNoise />
 	</ADSR>
 );
+
+export const KickDrum = () => {
+	return (
+		<ADSR attackDur={0.05} decayDur={0.2}>
+			<Oscillator
+				type="sine"
+				frequency={[
+					[0, 150],
+					[0.05, 50],
+				]}
+			/>
+		</ADSR>
+	);
+};
+
+export const SnareDrum = () => {
+	return (
+		<ADSR attackDur={0.005} decayDur={0.15}>
+			<WhiteNoise />
+			<Gain volume={0.3}>
+				<Oscillator type="sine" frequency={200} />
+			</Gain>
+		</ADSR>
+	);
+};
+
+export const HiHat = () => {
+	return (
+		<ADSR attackDur={0.002} decayDur={0.05}>
+			<WhiteNoise />
+		</ADSR>
+	);
+};

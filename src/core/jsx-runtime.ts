@@ -5,9 +5,20 @@ export type MyAudioNode = {
 	stop: (t: number) => void;
 };
 
-export type MyAudioNodes = MyAudioNode | MyAudioNode[];
+export type AudioChildren = MyAudioNode | MyAudioNode[];
 
-export const toArray = (children: MyAudioNodes): MyAudioNode[] => {
+export const mapChildren = <T>(
+	children: AudioChildren,
+	f: (child: MyAudioNode) => T,
+) => {
+	if (Array.isArray(children)) {
+		return children.map(f);
+	} else {
+		return f(children);
+	}
+};
+
+export const toArray = (children: AudioChildren): MyAudioNode[] => {
 	if (Array.isArray(children)) {
 		return children;
 	} else {

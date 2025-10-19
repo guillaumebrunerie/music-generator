@@ -1,6 +1,6 @@
 /** @jsxImportSource . */
 
-export const Noise = (_props: unknown, ctx: AudioContext) => {
+export const WhiteNoise = (_props: unknown, ctx: AudioContext) => {
 	const bufferSize = ctx.sampleRate;
 	const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
 	const data = buffer.getChannelData(0);
