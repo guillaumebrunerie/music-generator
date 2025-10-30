@@ -1,43 +1,50 @@
 export type MyAudioNode = {
+	type?: never;
 	__type: "$myaudionode";
 	node: AudioNode;
 	start: (t: number) => void;
 	stop: (t: number) => void;
 };
 
-export type AudioChildren = MyAudioNode | MyAudioNode[];
-
-export const mapChildren = <T>(
-	children: AudioChildren,
-	f: (child: MyAudioNode) => T,
-) => {
-	if (Array.isArray(children)) {
-		return children.map(f);
-	} else {
-		return f(children);
-	}
-};
+export type AudioChildren = undefined | MyAudioNode | AudioChildren[];
 
 export const toArray = (children: AudioChildren): MyAudioNode[] => {
 	if (Array.isArray(children)) {
-		return children;
-	} else {
+		return children.flatMap((child) => toArray(child));
+	} else if (children) {
 		return [children];
+	} else {
+		return [];
 	}
 };
 
-const createNode = (
+export const createNode = (
 	node: AudioNode,
-	props: {
-		start: (t: number) => void;
-		stop: (t: number) => void;
-	},
-): MyAudioNode => ({
-	__type: "$myaudionode",
-	node,
-	start: props.start,
-	stop: props.stop,
-});
+	start?: (t: number) => void,
+	stop?: (t: number) => void,
+	children?: AudioChildren,
+): MyAudioNode => {
+	for (const child of toArray(children)) {
+		child.node.connect(node);
+	}
+
+	return {
+		__type: "$myaudionode",
+		node,
+		start: (t) => {
+			start?.(t);
+			for (const child of toArray(children)) {
+				child.start(t);
+			}
+		},
+		stop: (t) => {
+			stop?.(t);
+			for (const child of toArray(children)) {
+				child.stop(t);
+			}
+		},
+	};
+};
 
 type FunctionComponent<T = unknown> = (
 	props: T,
@@ -55,7 +62,8 @@ export const renderJSX = (
 	_key?: string,
 ): JSX.Element => {
 	if (tag == "node") {
-		return createNode(props.node, props);
+		const { node, start, stop, children } = props;
+		return createNode(node, start, stop, children);
 	} else {
 		return tag(props, currentAudioContext);
 	}
@@ -65,6 +73,7 @@ interface NodeAttributes {
 	node: AudioNode;
 	start: (t: number) => void;
 	stop?: (t: number) => void;
+	children?: AudioChildren;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-namespace

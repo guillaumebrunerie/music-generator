@@ -1,6 +1,6 @@
-/** @jsxImportSource . */
+/** @jsxImportSource .. */
 
-import { setAudioParam, type VaryingNumber } from "./audioParam";
+import { setAudioParam, type VaryingNumber } from "../audioParam";
 
 type OscillatorProps = {
 	type: OscillatorType;

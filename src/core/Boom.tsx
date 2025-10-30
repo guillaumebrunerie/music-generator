@@ -1,9 +1,9 @@
 /** @jsxImportSource . */
 
 import { ADSR } from "./ADSR";
-import { WhiteNoise } from "./WhiteNoise";
-import { Oscillator } from "./Oscillator";
-import { Gain } from "./Gain";
+import { WhiteNoise } from "./primitives/WhiteNoise";
+import { Oscillator } from "./primitives/Oscillator";
+import { Gain } from "./primitives/Gain";
 
 type Note = "C" | "D";
 
@@ -79,7 +79,7 @@ export const SnareDrum = () => {
 	return (
 		<ADSR attackDur={0.005} decayDur={0.15}>
 			<WhiteNoise />
-			<Gain volume={0.3}>
+			<Gain gain={0.3}>
 				<Oscillator type="sine" frequency={200} />
 			</Gain>
 		</ADSR>

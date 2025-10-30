@@ -1,6 +1,6 @@
 /** @jsxImportSource . */
 
-import { Gain } from "./Gain";
+import { Gain } from "./primitives/Gain";
 import type { AudioChildren } from "./jsx-runtime";
 
 type ADSRProps = {
@@ -24,7 +24,7 @@ export const ADSR = ({
 }: ADSRProps) => {
 	return (
 		<Gain
-			volume={[
+			gain={[
 				[0, 0],
 				[attackDur, peakVol],
 				[decayDur, sustainVol],

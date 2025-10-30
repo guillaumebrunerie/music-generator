@@ -1,12 +1,7 @@
 /** @jsxImportSource . */
 
 import { createContext, use } from "react";
-import {
-	renderJSX,
-	setCurrentAudioContext,
-	type JSX,
-	type MyAudioNode,
-} from "./jsx-runtime";
+import { setCurrentAudioContext, type JSX } from "./jsx-runtime";
 
 const AudioContextContext = createContext<AudioContext | null>(null);
 export const useAudioContext = () => {
@@ -26,13 +21,4 @@ export const createAudioRoot = () => {
 			piece.start(ctx.currentTime);
 		},
 	};
-};
-
-export const play = (piece: JSX.Element, ctx: AudioContext) => {
-	// const ctx = new AudioContext();
-	// setCurrentAudioContext(ctx);
-	const props = piece;
-	debugger;
-	props.node.connect(ctx.destination);
-	props.start(ctx.currentTime);
 };

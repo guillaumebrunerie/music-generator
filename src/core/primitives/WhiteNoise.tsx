@@ -1,4 +1,4 @@
-/** @jsxImportSource . */
+/** @jsxImportSource .. */
 
 export const WhiteNoise = (_props: unknown, ctx: AudioContext) => {
 	const bufferSize = ctx.sampleRate;
