@@ -65,6 +65,9 @@ const resolveNodes: NodeResolver = (node, inputValues) => {
 			}
 			return { output };
 		}
+		case "key": {
+			return;
+		}
 		case "custom1": {
 			// TODO
 			break;

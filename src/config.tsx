@@ -1,18 +1,39 @@
-import {
-	Colors,
-	Controls,
-	FlumeConfig,
-	type PortType,
-	type PortTypeBuilder,
-} from "flume";
+import { Colors, Controls, FlumeConfig } from "flume";
 
+import type { NodeConfig } from "./nodesConfig";
 import { Slider } from "./Slider";
 import { NoteSlider } from "./Note";
+import { GainSlider } from "./Gain";
 
-export const getConfig = () => {
+export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 	const config = new FlumeConfig();
 
-	// Base port types
+	config.addPortType({
+		type: "boolean",
+		name: "boolean",
+		label: "Boolean",
+		hidePort: true,
+		controls: [Controls.checkbox({ defaultValue: true })],
+	});
+
+	config.addPortType({
+		type: "signal",
+		name: "signal",
+		label: "Signal",
+		color: Colors.orange,
+		acceptTypes: ["signal", "value", "frequency", "gain", "sound"],
+		inputsType: "multiple",
+	});
+
+	config.addPortType({
+		type: "value",
+		name: "value",
+		label: "Value",
+		color: Colors.purple,
+		inputsType: "multiple",
+		acceptTypes: ["value", "frequency"],
+		controls: [Controls.number({})],
+	});
 
 	config.addPortType({
 		type: "sound",
@@ -20,6 +41,7 @@ export const getConfig = () => {
 		label: "Sound",
 		color: Colors.blue,
 		inputsType: "multiple",
+		acceptTypes: ["sound", "value", "signal"],
 	});
 
 	config.addPortType({
@@ -27,13 +49,64 @@ export const getConfig = () => {
 		name: "frequency",
 		label: "Frequency",
 		color: Colors.green,
+		acceptTypes: ["frequency", "value", "signal"],
 		controls: [
 			Controls.custom({
 				name: "frequency",
 				label: "Frequency",
 				defaultValue: 440,
-				render: (data, onChange) => (
-					<NoteSlider frequency={data} onChange={onChange} />
+				render: (frequency, onChange) => (
+					<NoteSlider frequency={frequency} onChange={onChange} />
+				),
+			}),
+		],
+	});
+
+	config.addPortType({
+		type: "detune",
+		name: "detune",
+		label: "Detune",
+		color: Colors.orange,
+		controls: [
+			Controls.custom({
+				name: "detune",
+				label: "Detune",
+				defaultValue: 0,
+				render: (value, onChange) => (
+					<Slider
+						label="Detune"
+						min={-1200}
+						max={1200}
+						step={1}
+						render={(d) => `${d} cents`}
+						data={value}
+						onChange={onChange}
+					/>
+				),
+			}),
+		],
+	});
+
+	config.addPortType({
+		type: "lowFrequency",
+		name: "frequency",
+		label: "Frequency",
+		color: Colors.green,
+		controls: [
+			Controls.custom({
+				name: "frequency",
+				label: "Frequency",
+				defaultValue: 10,
+				render: (frequency, onChange) => (
+					<Slider
+						label="Frequency"
+						min={1}
+						max={400}
+						step={1}
+						render={(d) => `${d}Hz`}
+						data={frequency}
+						onChange={onChange}
+					/>
 				),
 			}),
 		],
@@ -44,19 +117,16 @@ export const getConfig = () => {
 		name: "gain",
 		label: "Gain",
 		color: Colors.red,
+		acceptTypes: ["gain", "value", "signal"],
 		controls: [
 			Controls.custom({
 				name: "gain",
 				label: "Gain",
-				defaultValue: 1,
-				render: (data, onChange, _1, _2, { inputLabel }) => (
-					<Slider
+				defaultValue: 0,
+				render: (gain, onChange, _1, _2, { inputLabel }) => (
+					<GainSlider
 						label={inputLabel}
-						min={0}
-						max={1}
-						step={0.01}
-						render={(v) => `${Math.round(v * 100)}%`}
-						data={data}
+						gain={gain}
 						onChange={onChange}
 					/>
 				),
@@ -94,50 +164,11 @@ export const getConfig = () => {
 	});
 
 	config.addPortType({
-		type: "waveform",
-		name: "waveform",
-		label: "Waveform",
-		color: Colors.pink,
-		controls: [
-			Controls.select({
-				name: "waveform",
-				label: "Waveform",
-				defaultValue: "sine",
-				options: [
-					{ value: "sine", label: "Sine" },
-					{ value: "square", label: "Square" },
-					{ value: "sawtooth", label: "Sawtooth" },
-					{ value: "triangle", label: "Triangle" },
-				],
-			}),
-		],
+		type: "trigger",
+		name: "trigger",
+		label: "Trigger",
+		color: Colors.grey,
 	});
-
-	config.addPortType({
-		type: "filterType",
-		name: "filterType",
-		label: "Filter type",
-		color: Colors.purple,
-		controls: [
-			Controls.select({
-				name: "filterType",
-				label: "Filter Type",
-				defaultValue: "lowpass",
-				options: [
-					{ value: "lowpass", label: "Low-pass" },
-					{ value: "highpass", label: "High-pass" },
-					{ value: "bandpass", label: "Band-pass" },
-					{ value: "lowshelf", label: "Low-shelf" },
-					{ value: "highshelf", label: "High-shelf" },
-					{ value: "peaking", label: "Peaking" },
-					{ value: "notch", label: "Notch" },
-					{ value: "allpass", label: "All-pass" },
-				],
-			}),
-		],
-	});
-
-	// Meta port types, for inputs/outputs
 
 	config.addPortType({
 		type: "string",
@@ -160,136 +191,31 @@ export const getConfig = () => {
 				label: "Type",
 				options: [
 					{ value: "sound", label: "Sound" },
+					{ value: "value", label: "Value" },
 					{ value: "frequency", label: "Frequency" },
 					{ value: "gain", label: "Gain" },
 					{ value: "time", label: "Duration" },
+					{ value: "trigger", label: "Trigger" },
 				],
 				defaultValue: "sound",
 			}),
 		],
 	});
 
-	// Base node types
+	// Port types and node types from nodesConfig
 
-	config.addNodeType({
-		type: "oscillator",
-		label: "Oscillator",
-		description: "Generates a periodic waveform",
-		inputs: (ports) => [
-			ports.waveform({ name: "type" }),
-			ports.frequency(),
-		],
-		outputs: (ports) => [ports.sound()],
-	});
-
-	config.addNodeType({
-		type: "whiteNoise",
-		label: "White noise",
-		description: "Generates white noise",
-		outputs: (ports) => [ports.sound()],
-	});
-
-	config.addNodeType({
-		type: "gain",
-		label: "Gain",
-		description: "Amplifies the audio signal",
-		inputs: (ports) => [ports.gain(), ports.sound({ name: "sound" })],
-		outputs: (ports) => [ports.sound()],
-	});
-
-	config.addNodeType({
-		type: "filter",
-		label: "Filter",
-		description: "Applies a filter to the audio signal",
-		inputs: (ports) => [
-			ports.filterType({ name: "type" }),
-			ports.frequency(),
-			ports.gain({ name: "q", label: "Q Factor" }),
-			ports.gain(),
-			ports.sound({ name: "sound" }),
-		],
-		outputs: (ports) => [ports.sound()],
-	});
-
-	// Utilities
-
-	const portForType = (
-		ports: { [portType: string]: PortTypeBuilder },
-		type: string | undefined,
-		options?: Partial<PortType>,
-	) => {
-		if (!type) {
-			return [];
+	for (const { portTypeConfigs, nodeTypeConfig } of Object.values(
+		nodeConfigs,
+	)) {
+		if (Array.isArray(portTypeConfigs)) {
+			for (const portTypeConfig of portTypeConfigs) {
+				config.addPortType(portTypeConfig);
+			}
+		} else if (portTypeConfigs) {
+			config.addPortType(portTypeConfigs);
 		}
-		const typeCapitalized = type[0].toUpperCase() + type.slice(1);
-		return [
-			ports[type]({
-				label: typeCapitalized,
-				...options,
-			}),
-		];
-	};
-
-	config.addNodeType({
-		type: "linearRamp",
-		label: "Linear ramp",
-		description: "Linearly ramps value over time",
-		inputs: (ports) => (inputData) => {
-			return [
-				ports.type(),
-				...portForType(ports, inputData.type?.type, {
-					name: "source",
-					label: "Source",
-				}),
-				ports.time({ label: "Duration" }),
-				...portForType(ports, inputData.type?.type, {
-					name: "target",
-					label: "Target",
-				}),
-			];
-		},
-		outputs: (ports) => (inputData) => {
-			return [...portForType(ports, inputData.type?.type), ports.time()];
-		},
-	});
-
-	// Meta node types
-
-	config.addNodeType({
-		type: "input",
-		label: "Input",
-		description: "Input value",
-		inputs: (ports) => (inputData) => {
-			return [
-				ports.string({ name: "name", label: "Name" }),
-				ports.type(),
-				...portForType(ports, inputData.type?.type, {
-					name: "input",
-					hidePort: true,
-				}),
-			];
-		},
-		outputs: (ports) => (inputData) => {
-			return [
-				...portForType(ports, inputData.type?.type, {
-					name: "output",
-				}),
-			];
-		},
-	});
-
-	config.addNodeType({
-		type: "output",
-		label: "Output",
-		description: "Audio destination",
-		inputs: (ports) => (inputData) => {
-			return [
-				ports.string({ name: "name", label: "Name" }),
-				ports.type(),
-				...portForType(ports, inputData.type?.type, { name: "output" }),
-			];
-		},
-	});
+		config.addNodeType(nodeTypeConfig);
+	}
 
 	return config;
 };

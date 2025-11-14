@@ -1,0 +1,27 @@
+.node-content {
+	display: flex;
+	flex-direction: column;
+	background: #ddd;
+	border-radius: 10px;
+
+	& h1 {
+		margin: 0;
+		padding: 0.5rem;
+		font-size: 1.5rem;
+		background: #d574ff;
+		border-radius: 10px 10px 0 0;
+	}
+
+	& label {
+		display: flex;
+		flex-direction: column;
+		padding: 0.5rem;
+	}
+}
+
+.react-flow__handle {
+	width: 10px;
+	height: 10px;
+	--handle-color-sound: pink;
+	--handle-color-gain: #7d7dff;
+}

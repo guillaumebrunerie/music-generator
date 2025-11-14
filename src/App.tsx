@@ -1,135 +1,195 @@
 import { FlumeConfig, NodeEditor, type NodeMap } from "flume";
-import "./App.css";
+import { useCallback, useRef, useState } from "react";
+
 import { getConfig } from "./config";
-import { useCallback, useEffectEvent, useRef, useState } from "react";
-import { engine } from "./engine";
-import type { MyAudioNode } from "./core/jsx-runtime";
-import { getNodeConfigFromNodeMap } from "./customNodes";
-// import { defaultNodes } from "./defaultNodes";
-// import { playPiece } from "./core/music";
+import { getNodeConfigFromNodeGroup } from "./customNodes";
+import { type Id, newId, type NodeGroup } from "./nodeGroups";
+import { baseNodeConfigs, type NodeConfig } from "./nodesConfig";
+import {
+	getInitialCurrentNodeGroup,
+	saveNodeGroups,
+	saveCurrentNodeGroup,
+	getInitialNodeGroups,
+} from "./persistence";
+import { useAudioGraph } from "./useAudioGraph";
 
-const defaultNodeMap = () =>
-	JSON.parse(localStorage.getItem("music-nodes") || "null");
+import "./App.css";
 
-const savedNodeMap = (name: string): NodeMap => {
-	return JSON.parse(
-		localStorage.getItem(`nodemap-${name}`) || "null",
-	) as NodeMap;
+type MapEditorProps = {
+	audioContext: AudioContext;
+	nodeGroup: NodeGroup;
+	config: FlumeConfig;
+	nodeConfigs: Record<string, NodeConfig>;
+	onChange: (nodeMap: NodeMap) => void;
 };
 
-const savedNodeMaps: Record<string, NodeMap> = {
-	Default: savedNodeMap("Default") || defaultNodeMap(),
-	Custom1: savedNodeMap("Custom1") || defaultNodeMap(),
-	Custom2: savedNodeMap("Custom2") || defaultNodeMap(),
-};
-
-const ctx = new AudioContext();
-export const App = () => {
-	const [nodeMapName, setNodeMapName] = useState("Default");
-	const [nodeMaps, setNodeMaps] =
-		useState<Record<string, NodeMap>>(savedNodeMaps);
-
-	const onChange = useCallback(
-		(nodeMap: NodeMap) => {
-			// Do whatever you want with the nodes
-			localStorage.setItem(
-				`nodemap-${nodeMapName}`,
-				JSON.stringify(nodeMap),
-			);
-			setNodeMaps((nodeMaps) => ({
-				...nodeMaps,
-				[nodeMapName]: nodeMap,
-			}));
-		},
-		[nodeMapName],
+const MapEditor = ({
+	audioContext,
+	nodeGroup,
+	config,
+	nodeConfigs,
+	onChange,
+}: MapEditorProps) => {
+	useAudioGraph(
+		{ audioContext, nested: false },
+		nodeConfigs,
+		nodeGroup.nodeMap,
 	);
 
-	const [rootNode, setRootNode] = useState<MyAudioNode[]>([]);
-	const intervalRef = useRef<number>(0);
+	return (
+		<NodeEditor
+			nodeTypes={config.nodeTypes}
+			portTypes={config.portTypes}
+			nodes={nodeGroup.nodeMap}
+			onChange={onChange}
+		/>
+	);
+};
 
-	const duration = 1000;
+const initialNodeConfigs = (nodeGroups: Record<Id, NodeGroup>) => {
+	const nodeConfigs = { ...baseNodeConfigs };
+	for (const [id, nodeGroup] of Object.entries(nodeGroups)) {
+		nodeConfigs[id] = getNodeConfigFromNodeGroup(nodeGroup, nodeConfigs);
+	}
+	return nodeConfigs;
+};
 
-	const play = () => {
-		clearInterval(intervalRef.current);
-		intervalRef.current = setInterval(() => {
-			playOnce();
-		}, duration);
-	};
-	const playOnce = useEffectEvent(() => {
-		// const result = engine(configs[nodeMapName]).resolveRootNode(
-		// 	nodeMaps[nodeMapName],
-		// 	{
-		// 		context: ctx,
-		// 	},
-		// );
-		const result = resolveRootNode(configs, nodeMaps, nodeMapName, ctx);
-		const nodes: MyAudioNode[] = result.sound.map((node) => node(ctx));
-		for (const node of nodes) {
-			node.node.connect(ctx.destination);
-			node.start(ctx.currentTime);
-		}
-		setRootNode(nodes);
-		setTimeout(() => {
-			for (const node of nodes) {
-				node?.stop(ctx.currentTime);
+const newAudioContext = () => {
+	const context = new AudioContext();
+	return context;
+};
+
+export const App = () => {
+	const [context] = useState(newAudioContext());
+	const [nodeGroups, setNodeGroups] =
+		useState<Record<Id, NodeGroup>>(getInitialNodeGroups);
+	const [currentNodeGroupId, setCurrentNodeGroupId] = useState<Id | null>(
+		getInitialCurrentNodeGroup,
+	); // nuqs?
+	const nodeConfigs = useRef<Record<Id, NodeConfig>>(
+		initialNodeConfigs(nodeGroups),
+	);
+	const config = useRef<FlumeConfig>(getConfig(nodeConfigs.current));
+
+	const onNodesChange = useCallback(
+		(nodeMap: NodeMap) => {
+			if (!currentNodeGroupId) {
+				return;
 			}
-		}, duration);
-	});
-	const stop = () => {
-		for (const node of rootNode) {
-			node?.stop(ctx.currentTime);
+			const newNodeGroups: Record<Id, NodeGroup> = {
+				...nodeGroups,
+				[currentNodeGroupId]: {
+					id: currentNodeGroupId,
+					name: nodeGroups[currentNodeGroupId].name,
+					nodeMap,
+				},
+			};
+			saveNodeGroups(newNodeGroups);
+			setNodeGroups(newNodeGroups);
+		},
+		[currentNodeGroupId, nodeGroups],
+	);
+
+	const switchNodeGroup = (id: Id) => {
+		if (currentNodeGroupId) {
+			nodeConfigs.current[currentNodeGroupId] =
+				getNodeConfigFromNodeGroup(
+					nodeGroups[currentNodeGroupId],
+					nodeConfigs.current,
+				);
 		}
-		setRootNode([]);
-		clearInterval(intervalRef.current);
-		intervalRef.current = 0;
+		config.current = getConfig(nodeConfigs.current);
+		setCurrentNodeGroupId(id);
+		saveCurrentNodeGroup(id);
 	};
 
-	const [config1, setConfig1] = useState(getConfig());
-	const [config2, setConfig2] = useState(getConfig());
-	const [config3, setConfig3] = useState(getConfig());
+	const newNodeGroup = () => {
+		const id = newId();
+		setNodeGroups((nodeGroups) => ({
+			...nodeGroups,
+			[id]: {
+				id,
+				name: `Node group #${Object.keys(nodeGroups).length + 1}`,
+				nodeMap: {},
+			},
+		}));
+		switchNodeGroup(id);
+	};
 
-	const resetConfigs = () => {
-		const config = getConfig();
-		config.addNodeType(
-			getNodeConfigFromNodeMap("Custom1", nodeMaps["Custom1"]),
+	const renameNodeGroup = () => {
+		if (!currentNodeGroupId) {
+			return;
+		}
+		const newName = prompt(
+			"Enter new name for the node group",
+			nodeGroups[currentNodeGroupId].name,
 		);
-		setConfig1(config);
+		if (!newName) {
+			return;
+		}
+		setNodeGroups((nodeGroups) => ({
+			...nodeGroups,
+			[currentNodeGroupId]: {
+				...nodeGroups[currentNodeGroupId],
+				name: newName,
+			},
+		}));
 	};
 
-	const configs: Record<string, FlumeConfig> = {
-		Default: config1,
-		Custom1: config2,
-		Custom2: config3,
+	const duplicateNodeGroup = () => {
+		if (!currentNodeGroupId) {
+			return;
+		}
+		const nodeGroup = nodeGroups[currentNodeGroupId];
+		const id = newId();
+		setNodeGroups((nodeGroups) => ({
+			...nodeGroups,
+			[id]: {
+				id,
+				name: `Duplicate of ${nodeGroup.name}`,
+				nodeMap: structuredClone(nodeGroup.nodeMap),
+			},
+		}));
+		switchNodeGroup(id);
 	};
 
 	return (
 		<>
 			<header>
-				<select
-					value={nodeMapName}
-					onChange={(e) => {
-						setNodeMapName(e.target.value);
-						resetConfigs();
-					}}
-				>
-					<option>Default</option>
-					<option>Custom1</option>
-					<option>Custom2</option>
-				</select>
 				<h1>Node editor for the Web Audio API</h1>
 				<div>
-					<button onClick={play}>Play</button>
-					<button onClick={stop}>Stop</button>
+					<select
+						value={currentNodeGroupId || "–"}
+						onChange={(e) => {
+							switchNodeGroup(e.target.value as Id);
+						}}
+					>
+						{Object.entries(nodeGroups).map(([id, { name }]) => {
+							return (
+								<option key={id} value={id}>
+									{name}
+								</option>
+							);
+						})}
+					</select>
+					<button onClick={newNodeGroup}>New node group</button>
+					<button onClick={renameNodeGroup}>Rename node group</button>
+					<button onClick={duplicateNodeGroup}>
+						Duplicate node group
+					</button>
 				</div>
 			</header>
 			<main>
-				<NodeEditor
-					key={nodeMapName}
-					nodeTypes={configs[nodeMapName].nodeTypes}
-					portTypes={configs[nodeMapName].portTypes}
-					nodes={nodeMaps[nodeMapName]}
-					onChange={onChange}
-				/>
+				{currentNodeGroupId && nodeGroups[currentNodeGroupId] && (
+					<MapEditor
+						key={currentNodeGroupId}
+						audioContext={context}
+						nodeGroup={nodeGroups[currentNodeGroupId]}
+						config={config.current}
+						onChange={onNodesChange}
+						nodeConfigs={nodeConfigs.current}
+					/>
+				)}
 			</main>
 		</>
 	);

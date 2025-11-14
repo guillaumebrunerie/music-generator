@@ -1,6 +1,6 @@
-// pitchIndex is 0 for 440Hz, and ±1 for each 12th of an octave
-
 import { Slider } from "./Slider";
+
+// pitchIndex is 0 for 440Hz, and ±1 for each semitone (12th of an octave)
 
 const frequencyToPitchIndex = (frequency: number) => {
 	return Math.round(12 * Math.log2(frequency / 440));
