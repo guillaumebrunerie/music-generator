@@ -49,7 +49,7 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 		name: "frequency",
 		label: "Frequency",
 		color: Colors.green,
-		acceptTypes: ["frequency", "value", "signal"],
+		acceptTypes: ["frequency", "value", "signal", "sound"],
 		controls: [
 			Controls.custom({
 				name: "frequency",
@@ -67,6 +67,7 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 		name: "detune",
 		label: "Detune",
 		color: Colors.orange,
+		acceptTypes: ["detune", "value", "signal"],
 		controls: [
 			Controls.custom({
 				name: "detune",
