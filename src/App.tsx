@@ -14,6 +14,7 @@ import {
 import { useAudioGraph } from "./useAudioGraph";
 
 import "./App.css";
+import { setContext } from "tone";
 
 type MapEditorProps = {
 	audioContext: AudioContext;
@@ -56,6 +57,7 @@ const initialNodeConfigs = (nodeGroups: Record<Id, NodeGroup>) => {
 
 const newAudioContext = () => {
 	const context = new AudioContext();
+	setContext(context);
 	return context;
 };
 

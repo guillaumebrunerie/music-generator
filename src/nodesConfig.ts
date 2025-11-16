@@ -28,6 +28,7 @@ import { knobDuration } from "./primitives/knobDuration";
 import { waveformAnalyser } from "./primitives/waveformAnalyser";
 import { frequencyAnalyser } from "./primitives/frequencyAnalyser";
 import { delay } from "./primitives/delay";
+import { frequencyShifter } from "./primitives/frequencyShifter";
 
 export type NodeContext = {
 	audioContext: AudioContext;
@@ -82,4 +83,5 @@ export const baseNodeConfigs: Record<string, NodeConfig> = {
 	waveformAnalyser,
 	frequencyAnalyser,
 	delay,
+	frequencyShifter,
 };

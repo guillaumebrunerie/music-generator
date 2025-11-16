@@ -28,6 +28,9 @@ export const ExponentialSlider = ({
 	value,
 	onChange,
 }: ExponentialSliderProps) => {
+	if (value === null) {
+		value = 1;
+	}
 	const linearize = (value: number) => {
 		return Math.round(
 			(Math.log(value / baseValue) / Math.log(factor)) * stepsByFactor,

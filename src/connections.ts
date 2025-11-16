@@ -1,11 +1,12 @@
 import type { TriggerValue } from "./triggerValue";
 import type { Emitter } from "./emitters";
 import type { TriggerEvent } from "./events";
+import { connect, type OutputNode } from "tone";
 
 // The types of outputs (things that can get out of ports)
 export type Output =
 	| { type: "triggerValue"; triggerValue: () => number }
-	| { type: "node"; node: AudioNode }
+	| { type: "node"; node: OutputNode }
 	| { type: "emitter"; emitter: Emitter };
 
 export const makeTriggerValueOutput = (triggerValue: () => number): Output => ({
@@ -13,7 +14,7 @@ export const makeTriggerValueOutput = (triggerValue: () => number): Output => ({
 	triggerValue,
 });
 
-export const makeNodeOutput = (node: AudioNode): Output => ({
+export const makeNodeOutput = (node: OutputNode): Output => ({
 	type: "node",
 	node,
 });
@@ -49,13 +50,14 @@ const multiConnect =
 	};
 
 // The port expects to receive an audio node
-export const connectToAudioNode = multiConnect<AudioNode>((node, output) => {
+export const connectToAudioNode = multiConnect<OutputNode>((node, output) => {
 	switch (output.type) {
 		case "triggerValue":
 			console.error("cannot connect a boxed value to a node");
 			return;
 		case "node":
-			output.node.connect(node);
+			connect(output.node, node);
+			// output.node.connect(node);
 			return () => {
 				try {
 					output.node.disconnect(node);
