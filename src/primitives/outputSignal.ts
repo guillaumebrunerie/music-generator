@@ -10,10 +10,10 @@ export const outputSignal: NodeConfig = {
 		inputs: (ports) => (inputData) => [
 			ports.string({ name: "name", label: "Name" }),
 			ports.type(),
-			...portForType(ports, inputData.type?.type, { name: "input" }),
+			ports.audioParam({ name: "input", label: "Input" }),
 		],
 		outputs: (ports) => [
-			ports.audioParam({
+			ports.signal({
 				name: "output",
 				label: "Output",
 				hidePort: true,

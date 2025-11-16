@@ -28,7 +28,7 @@ export const oscillator: NodeConfig = {
 		initialWidth: 150,
 		inputs: (ports) => [
 			ports.waveform({ name: "type" }),
-			ports.audioParam({ name: "frequency", label: "Frequency" }),
+			ports.frequency({ name: "frequency", label: "Frequency" }),
 			ports.audioParam({ name: "detune", label: "Detune" }),
 		],
 		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
@@ -44,6 +44,9 @@ export const oscillator: NodeConfig = {
 			updateControl: {
 				type: (data: OscillatorType) => {
 					oscillator.type = data;
+				},
+				frequency: (frequency: number) => {
+					oscillator.frequency.value = frequency;
 				},
 			},
 			addConnection: {

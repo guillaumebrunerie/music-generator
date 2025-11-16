@@ -1,5 +1,5 @@
 import type { NodeConfig } from "../nodesConfig";
-import { portForType, portForTypeWithoutControls } from "../utils";
+import { portForType } from "../utils";
 import { connectToAudioParam, makeNodeOutput } from "../connections";
 
 export const inputSignal: NodeConfig = {
@@ -11,7 +11,7 @@ export const inputSignal: NodeConfig = {
 			return [
 				ports.string({ name: "name", label: "Name" }),
 				ports.type(),
-				...portForTypeWithoutControls(ports, inputData.type?.type, {
+				...portForType(ports, inputData.type?.type, {
 					name: "input",
 				}),
 			];

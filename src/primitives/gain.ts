@@ -12,7 +12,7 @@ export const gain: NodeConfig = {
 		initialWidth: 150,
 		inputs: (ports) => [
 			ports.signal({ name: "input", label: "Input" }),
-			ports.audioParam({ name: "gain", label: "Gain" }),
+			ports.gain({ name: "gain", label: "Gain" }),
 		],
 		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
 	},
@@ -21,6 +21,11 @@ export const gain: NodeConfig = {
 		return {
 			destroy: () => {
 				gain.disconnect();
+			},
+			updateControl: {
+				gain: (value: number) => {
+					gain.gain.value = value;
+				},
 			},
 			addConnection: {
 				input: connectToAudioNode(gain),

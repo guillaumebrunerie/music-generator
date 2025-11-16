@@ -28,8 +28,9 @@ export const DurationSlider = ({
 	return (
 		<ExponentialSlider
 			baseValue={10}
+			inputFactor={1000}
 			factor={10}
-			stepsByFactor={20}
+			stepsByFactor={200}
 			min={0.001}
 			max={10}
 			label={label}

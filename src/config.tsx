@@ -4,6 +4,7 @@ import type { NodeConfig } from "./nodesConfig";
 import { NoteSlider } from "./Note";
 import { GainSlider } from "./Gain";
 import { DurationSlider } from "./DurationSlider";
+import { FrequencySlider } from "./FrequencySlider";
 
 export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 	const config = new FlumeConfig();
@@ -65,12 +66,33 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 		type: "frequency",
 		name: "frequency",
 		label: "Frequency",
-		color: Colors.green,
+		color: Colors.yellow,
 		acceptTypes: ["frequency", "value", "signal", "sound"],
 		controls: [
 			Controls.custom({
 				name: "frequency",
 				label: "Frequency",
+				defaultValue: 440,
+				render: (frequency, onChange) => (
+					<FrequencySlider
+						frequency={frequency}
+						onChange={onChange}
+					/>
+				),
+			}),
+		],
+	});
+
+	config.addPortType({
+		type: "note",
+		name: "note",
+		label: "Note",
+		color: Colors.green,
+		acceptTypes: ["frequency", "value", "signal", "sound"],
+		controls: [
+			Controls.custom({
+				name: "note",
+				label: "Note",
 				defaultValue: 440,
 				render: (frequency, onChange) => (
 					<NoteSlider frequency={frequency} onChange={onChange} />
@@ -83,7 +105,7 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 		type: "gain",
 		name: "gain",
 		label: "Gain",
-		color: Colors.red,
+		color: Colors.yellow,
 		acceptTypes: ["gain", "value", "signal"],
 		controls: [
 			Controls.custom({

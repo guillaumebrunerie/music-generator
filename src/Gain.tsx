@@ -1,4 +1,4 @@
-import { Slider } from "./Slider";
+import { ExponentialSlider } from "./ExponentialSlider";
 
 // export const gainDbToGain = (gainDb: number) =>
 // 	Math.round(gainDb) == lowestGainDb ? 0 : Math.pow(10, gainDb / 20);
@@ -41,14 +41,18 @@ export const GainSlider = ({
 	label?: string;
 }) => {
 	return (
-		<Slider
+		<ExponentialSlider
+			baseValue={1}
+			inputFactor={100}
+			factor={10}
+			stepsByFactor={200}
+			min={0.01}
+			max={10}
+			ticks={[0.5, 1, 2]}
 			label={label}
-			data={gain}
-			min={0}
-			max={1}
-			step={0.01}
-			render={(gain) => gainToString(gain)}
-			onChange={(gainDb) => onChange(gainDb)}
+			render={gainToString}
+			value={gain}
+			onChange={onChange}
 		/>
 	);
 };
