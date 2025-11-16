@@ -5,7 +5,8 @@ export const whiteNoise: NodeConfig = {
 	nodeTypeConfig: {
 		type: "whiteNoise",
 		label: "White noise",
-		outputs: (ports) => [ports.sound()],
+		initialWidth: 150,
+		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
 	},
 	create: ({ audioContext }) => {
 		const bufferSize = audioContext.sampleRate;
@@ -28,7 +29,7 @@ export const whiteNoise: NodeConfig = {
 				noise.disconnect();
 			},
 			outputs: {
-				sound: makeNodeOutput(noise),
+				output: makeNodeOutput(noise),
 			},
 		};
 	},

@@ -1,18 +1,14 @@
-export type ValueEvent = {
-	type?: "linearRamp" | "exponentialRamp" | "setValue";
-	time: number;
-	value?: number;
-};
+import type { TriggerEvent } from "./events";
 
-export class Emitter<E = ValueEvent> {
-	listeners = new Set<(event: E) => void>();
-	addListener(listener: (event: E) => void) {
+export class Emitter {
+	listeners = new Set<(event: TriggerEvent) => void>();
+	addListener(listener: (event: TriggerEvent) => void) {
 		this.listeners.add(listener);
 		return () => {
 			this.listeners.delete(listener);
 		};
 	}
-	notify(event: E) {
+	notify(event: TriggerEvent) {
 		for (const listener of this.listeners) {
 			listener(event);
 		}

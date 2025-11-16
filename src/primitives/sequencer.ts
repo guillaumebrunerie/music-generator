@@ -6,6 +6,7 @@ export const sequencer: NodeConfig = {
 	nodeTypeConfig: {
 		type: "sequencer",
 		label: "Sequencer",
+		initialWidth: 150,
 		inputs: (ports) => [ports.trigger(), ports.string()],
 		outputs: (ports) => [
 			ports.trigger({ name: "C", label: "C" }),

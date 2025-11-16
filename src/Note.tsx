@@ -18,8 +18,9 @@ const pitchIndexToNote = (pitchIndex: number) => {
 	return `${note}${octaves[octave]}`;
 };
 
-const lowestNote = -57;
-const highestNote = 62;
+// Standard 88-key piano
+const lowestNote = -48;
+const highestNote = 39;
 
 export const NoteSlider = ({
 	frequency,

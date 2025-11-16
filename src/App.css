@@ -92,6 +92,10 @@ body {
 		background: #1ec8c8;
 	}
 
+	& [data-flume-node-type="inputTrigger"] {
+		background: #1ec8c8;
+	}
+
 	& [data-flume-node-type="inputSignal"] {
 		background: #1ec8c8;
 	}
@@ -100,7 +104,19 @@ body {
 		background: #f2c94c;
 	}
 
+	& [data-flume-node-type="outputSignal"] {
+		background: #f2c94c;
+	}
+
 	& [data-flume-node-type="key"] {
+		background: #3a7bff;
+	}
+
+	& [data-flume-node-type="clock"] {
+		background: #3a7bff;
+	}
+
+	& [data-flume-node-type="piano"] {
 		background: #3a7bff;
 	}
 }

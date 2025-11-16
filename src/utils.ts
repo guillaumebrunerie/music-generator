@@ -22,7 +22,7 @@ export const portForTypeWithoutControls = (
 	type: string | undefined,
 	options?: Partial<PortType>,
 ) => {
-	if (!type || type == "sound" || type == "trigger") {
+	if (!type || type == "sound" || type == "trigger" || type == "signal") {
 		return [];
 	}
 	const typeCapitalized = type[0].toUpperCase() + type.slice(1);

@@ -5,9 +5,10 @@ export const audioDestination: NodeConfig = {
 	nodeTypeConfig: {
 		type: "audioDestination",
 		label: "Audio destination",
+		initialWidth: 150,
 		inputs: (ports) => [
 			ports.boolean({ name: "muted", label: "Muted" }),
-			ports.sound({ name: "sound" }),
+			ports.signal({ name: "input", label: "Input" }),
 		],
 	},
 	create: ({ audioContext, nested }: NodeContext) => {
@@ -25,7 +26,7 @@ export const audioDestination: NodeConfig = {
 				},
 			},
 			addConnection: {
-				sound:
+				input:
 					nested ?
 						() => () => {}
 					:	connectToAudioNode(audioContext.destination),

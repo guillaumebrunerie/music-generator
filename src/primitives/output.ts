@@ -1,33 +1,36 @@
+import { connectToEmitter, makeEmitterOutput } from "../connections";
+import { Emitter } from "../emitters";
 import type { NodeConfig } from "../nodesConfig";
 import { portForType } from "../utils";
-import { connectToArray, makeArrayOutput, type Output } from "../connections";
 
 export const output: NodeConfig = {
 	nodeTypeConfig: {
 		type: "output",
 		label: "Output",
-		inputs: (ports) => (inputData) => {
-			return [
-				ports.string({ name: "name", label: "Name" }),
-				ports.type(),
-				...portForType(ports, inputData.type?.type, { name: "output" }),
-			];
-		},
-		outputs: (ports) => (inputData) => [
-			...portForType(ports, inputData.type?.type, {
+		initialWidth: 150,
+		inputs: (ports) => (inputData) => [
+			ports.string({ name: "name", label: "Name" }),
+			ports.type(),
+			...portForType(ports, inputData.type?.type, { name: "input" }),
+		],
+		outputs: (ports) => [
+			ports.audioParam({
 				name: "output",
+				label: "Output",
 				hidePort: true,
 			}),
 		],
 	},
 	create: () => {
-		const output: Output[] = [];
+		const output = new Emitter();
 		return {
 			addConnection: {
-				output: connectToArray(output),
+				input: connectToEmitter((event) => {
+					output.notify(event);
+				}),
 			},
 			outputs: {
-				output: makeArrayOutput(output),
+				output: makeEmitterOutput(output),
 			},
 		};
 	},

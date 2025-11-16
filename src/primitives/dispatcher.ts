@@ -6,11 +6,12 @@ export const dispatcher: NodeConfig = {
 	nodeTypeConfig: {
 		type: "dispatcher",
 		label: "Dispatcher",
-		inputs: (ports) => [ports.trigger()],
+		initialWidth: 150,
+		inputs: (ports) => [ports.trigger({ name: "input", label: "Input" })],
 		outputs: (ports) => [
-			ports.trigger({ name: "1", label: "1" }),
-			ports.trigger({ name: "2", label: "2" }),
-			ports.trigger({ name: "3", label: "3" }),
+			ports.trigger({ name: "output1", label: "Output 1" }),
+			ports.trigger({ name: "output2", label: "Output 2" }),
+			ports.trigger({ name: "output3", label: "Output 3" }),
 		],
 	},
 	create: () => {
@@ -19,15 +20,15 @@ export const dispatcher: NodeConfig = {
 		return {
 			destroy: () => {},
 			addConnection: {
-				trigger: connectToEmitter((event) => {
+				input: connectToEmitter((event) => {
 					listeners[i].notify(event);
 					i = (i + 1) % listeners.length;
 				}),
 			},
 			outputs: {
-				"1": makeEmitterOutput(listeners[0]),
-				"2": makeEmitterOutput(listeners[1]),
-				"3": makeEmitterOutput(listeners[2]),
+				output1: makeEmitterOutput(listeners[0]),
+				output2: makeEmitterOutput(listeners[1]),
+				output3: makeEmitterOutput(listeners[2]),
 			},
 		};
 	},

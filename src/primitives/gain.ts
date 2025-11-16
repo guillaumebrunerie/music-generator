@@ -9,8 +9,12 @@ export const gain: NodeConfig = {
 	nodeTypeConfig: {
 		type: "gain",
 		label: "Gain",
-		inputs: (ports) => [ports.sound(), ports.gain()],
-		outputs: (ports) => [ports.sound()],
+		initialWidth: 150,
+		inputs: (ports) => [
+			ports.signal({ name: "input", label: "Input" }),
+			ports.audioParam({ name: "gain", label: "Gain" }),
+		],
+		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
 	},
 	create: ({ audioContext }) => {
 		const gain = audioContext.createGain();
@@ -18,17 +22,12 @@ export const gain: NodeConfig = {
 			destroy: () => {
 				gain.disconnect();
 			},
-			updateControl: {
-				gain: (value: number) => {
-					gain.gain.value = value;
-				},
-			},
 			addConnection: {
-				sound: connectToAudioNode(gain),
-				gain: connectToAudioParam(gain.gain, audioContext),
+				input: connectToAudioNode(gain),
+				gain: connectToAudioParam(gain.gain),
 			},
 			outputs: {
-				sound: makeNodeOutput(gain),
+				output: makeNodeOutput(gain),
 			},
 		};
 	},

@@ -1,38 +1,6 @@
-import type { NodeTypeConfig } from "flume";
 import type { NodeConfig } from "./nodesConfig";
 import { diffNodeMaps, LiveNodes } from "./useAudioGraph";
 import type { NodeGroup } from "./nodeGroups";
-
-const getNodeTypeConfigFromNodeGroup = ({
-	id,
-	name,
-	nodeMap,
-}: NodeGroup): NodeTypeConfig => {
-	const nodes = Object.values(nodeMap).toSorted((n1, n2) => n1.x - n2.x);
-	const inputNodes = nodes.filter(
-		(node) => node.type === "input" || node.type == "inputSignal",
-	);
-	const outputNodes = nodes.filter((node) => node.type === "output");
-
-	return {
-		type: id,
-		label: name,
-		inputs: (ports) =>
-			inputNodes.map((node) =>
-				ports[node.inputData.type?.type]({
-					name: node.inputData.name?.text,
-					label: node.inputData.name?.text,
-				}),
-			),
-		outputs: (ports) =>
-			outputNodes.map((node) =>
-				ports[node.inputData.type?.type]({
-					name: node.inputData.name?.text,
-					label: node.inputData.name?.text,
-				}),
-			),
-	};
-};
 
 export const getNodeConfigFromNodeGroup = (
 	nodeGroup: NodeGroup,
@@ -41,12 +9,39 @@ export const getNodeConfigFromNodeGroup = (
 	const { nodeMap } = nodeGroup;
 	const nodes = Object.values(nodeMap).toSorted((n1, n2) => n1.x - n2.x);
 	const inputNodes = nodes.filter(
-		(node) => node.type === "input" || node.type == "inputSignal",
+		(node) =>
+			node.type === "input" ||
+			node.type == "inputSignal" ||
+			node.type == "inputTrigger",
 	);
-	const outputNodes = nodes.filter((node) => node.type === "output");
+	const outputNodes = nodes.filter(
+		(node) => node.type === "output" || node.type == "outputSignal",
+	);
 
 	return {
-		nodeTypeConfig: getNodeTypeConfigFromNodeGroup(nodeGroup),
+		nodeTypeConfig: {
+			type: nodeGroup.id,
+			label: nodeGroup.name,
+			initialWidth: 150,
+			inputs: (ports) =>
+				inputNodes
+					.map((node) =>
+						ports[node.inputData.type?.type]?.({
+							name: node.inputData.name?.text,
+							label: node.inputData.name?.text,
+						}),
+					)
+					.filter((n) => !!n),
+			outputs: (ports) =>
+				outputNodes
+					.map((node) =>
+						ports[node.inputData.type?.type]?.({
+							name: node.inputData.name?.text,
+							label: node.inputData.name?.text,
+						}),
+					)
+					.filter((n) => !!n),
+		},
 		create: ({ audioContext }) => {
 			const liveNodes = new LiveNodes(
 				{ audioContext, nested: true },

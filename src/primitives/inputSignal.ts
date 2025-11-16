@@ -6,6 +6,7 @@ export const inputSignal: NodeConfig = {
 	nodeTypeConfig: {
 		type: "inputSignal",
 		label: "Input signal",
+		initialWidth: 150,
 		inputs: (ports) => (inputData) => {
 			return [
 				ports.string({ name: "name", label: "Name" }),
@@ -38,7 +39,7 @@ export const inputSignal: NodeConfig = {
 				},
 			},
 			addConnection: {
-				input: connectToAudioParam(value.offset, audioContext),
+				input: connectToAudioParam(value.offset),
 			},
 			outputs: {
 				output: makeNodeOutput(value),

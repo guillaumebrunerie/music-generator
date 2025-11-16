@@ -1,22 +1,16 @@
-import type { BoxedValue } from "./boxedValue";
-import type { Emitter, ValueEvent } from "./emitters";
-
-// outputs: value, node, emitter
-// inputs: value, node, emitter, audio param
+import type { TriggerValue } from "./triggerValue";
+import type { Emitter } from "./emitters";
+import type { TriggerEvent } from "./events";
 
 // The types of outputs (things that can get out of ports)
 export type Output =
-	| { type: "boxedValue"; boxedValue: BoxedValue }
+	| { type: "triggerValue"; triggerValue: () => number }
 	| { type: "node"; node: AudioNode }
-	| {
-			type: "emitter";
-			emitter: Emitter;
-	  }
-	| { type: "array"; connections: Output[] };
+	| { type: "emitter"; emitter: Emitter };
 
-export const makeBoxedValueOutput = (boxedValue: BoxedValue): Output => ({
-	type: "boxedValue",
-	boxedValue,
+export const makeTriggerValueOutput = (triggerValue: () => number): Output => ({
+	type: "triggerValue",
+	triggerValue,
 });
 
 export const makeNodeOutput = (node: AudioNode): Output => ({
@@ -29,186 +23,123 @@ export const makeEmitterOutput = (emitter: Emitter): Output => ({
 	emitter,
 });
 
-export const makeArrayOutput = (connections: Output[]): Output => ({
-	type: "array",
-	connections,
-});
-
 // Each function is a type of input (thing that can go into ports)
 
-// The port expects to receive a boxed value
-export const connectToBoxedValue =
-	(boxedValue: BoxedValue) =>
-	(output: Output): (() => void) => {
-		switch (output.type) {
-			case "boxedValue":
-				boxedValue.set(output.boxedValue.get());
-				return connectToBoxedValue(boxedValue)({
-					type: "emitter",
-					emitter: output.boxedValue.emitter,
-				});
-			case "node":
-				console.error("cannot connect a node to an boxedValue");
+type MultiOutput = undefined | Output | MultiOutput[];
+
+const multiConnect =
+	<T>(fn: (v: T, output: Output) => void | (() => void)) =>
+	(v: T): ((multiOutput: MultiOutput) => () => void) => {
+		const result = (multiOutput: MultiOutput) => {
+			if (!multiOutput) {
+				console.error("No output!");
 				return () => {};
-			case "emitter":
-				return output.emitter.addListener((event) => {
-					boxedValue.emitter.notify(event);
-				});
-			case "array": {
-				const disposers = output.connections.map((connection) =>
-					connectToBoxedValue(boxedValue)(connection),
-				);
+			} else if (Array.isArray(multiOutput)) {
+				const disposes = multiOutput.map((output) => result(output));
 				return () => {
-					disposers.forEach((dispose) => dispose());
+					for (const dispose of disposes) {
+						dispose();
+					}
 				};
+			} else {
+				return fn(v, multiOutput) || (() => {});
 			}
-		}
+		};
+		return result;
 	};
 
 // The port expects to receive an audio node
-export const connectToAudioNode =
-	(node: AudioNode) =>
-	(output: Output): (() => void) => {
-		switch (output.type) {
-			case "boxedValue":
-				console.error("cannot connect a boxed value to a node");
-				return () => {};
-			case "node":
-				output.node.connect(node);
-				return () => {
-					try {
-						output.node.disconnect(node);
-					} catch {
-						// Ignore errors
-					}
-				};
-			case "emitter":
-				console.error("cannot connect an emitter to a node");
-				return () => {};
-			case "array": {
-				const disposers = output.connections.map((connection) =>
-					connectToAudioNode(node)(connection),
-				);
-				return () => {
-					disposers.forEach((dispose) => dispose());
-				};
-			}
-		}
-	};
+export const connectToAudioNode = multiConnect<AudioNode>((node, output) => {
+	switch (output.type) {
+		case "triggerValue":
+			console.error("cannot connect a boxed value to a node");
+			return;
+		case "node":
+			output.node.connect(node);
+			return () => {
+				try {
+					output.node.disconnect(node);
+				} catch {
+					// Ignore errors
+				}
+			};
+		case "emitter":
+			console.error("cannot connect an emitter to a node");
+			return;
+	}
+});
 
 // The port expects to receive an emitter
-export const connectToEmitter =
-	(callback: (v: ValueEvent) => void) =>
-	(output: Output): (() => void) => {
+export const connectToEmitter = multiConnect<(v: TriggerEvent) => void>(
+	(callback, output) => {
 		switch (output.type) {
-			case "boxedValue":
-				return output.boxedValue.emitter.addListener(callback);
+			case "triggerValue":
+				console.error("cannot connect a node to an emitter");
+				return;
 			case "node":
-				throw new Error("cannot connect a node to an emitter");
+				console.error("cannot connect a node to an emitter");
+				return;
 			case "emitter":
 				return output.emitter.addListener(callback);
-			case "array": {
-				const disposers = output.connections.map((connection) =>
-					connectToEmitter(callback)(connection),
-				);
-				return () => {
-					disposers.forEach((dispose) => dispose());
-				};
-			}
 		}
-	};
+	},
+);
+
+const applyAudioParamEvent = (param: AudioParam, event: TriggerEvent) => {
+	const { type, data } = event;
+	switch (type) {
+		case "setValueAtTime":
+			param.setValueAtTime(data.value, data.time);
+			break;
+		case "setTargetAtTime":
+			param.setTargetAtTime(data.value, data.time, data.timeConstant);
+			break;
+		case "linearRampToValueAtTime":
+			param.linearRampToValueAtTime(data.value, data.time);
+			break;
+		case "exponentialRampToValueAtTime":
+			param.exponentialRampToValueAtTime(data.value, data.time);
+			break;
+		case "cancelScheduledValues":
+			param.cancelScheduledValues(data.time);
+			break;
+		case "cancelAndHoldAtTime":
+			param.cancelAndHoldAtTime(data.time);
+			break;
+		default:
+			console.error("Unknown ramp type:", type);
+			break;
+	}
+};
 
 // The port is an audio param and can receive both nodes and emitters
-export const connectToAudioParam =
-	(param: AudioParam, context: AudioContext) =>
-	(output: Output): (() => void) => {
-		if (!output) {
-			return () => {};
-		}
-		const oldValue = param.value;
-		let connections = 0;
-		param.value = 0;
-		switch (output.type) {
-			case "boxedValue":
-				param.value = output.boxedValue.get();
-				return connectToAudioParam(
-					param,
-					context,
-				)({
-					type: "emitter",
-					emitter: output.boxedValue.emitter,
-				});
-			case "node":
-				output.node.connect(param);
-				connections++;
-				return () => {
-					try {
-						output.node.disconnect(param);
-						connections--;
-						if (connections == 0) {
-							param.value = oldValue;
-						}
-					} catch {
-						// Ignore errors
-					}
-				};
-			case "emitter":
-				return output.emitter.addListener((event) => {
-					const { type, value, time } = event;
-					if (value === undefined) {
-						return;
-					}
-					switch (type) {
-						case "setValue":
-							param.setValueAtTime(value, context.currentTime);
-							break;
-						case "linearRamp":
-							param.setValueAtTime(
-								param.value,
-								context.currentTime,
-							);
-							if (time > 0) {
-								param.linearRampToValueAtTime(value, time);
-							}
-							break;
-						case "exponentialRamp":
-							param.setValueAtTime(
-								param.value,
-								context.currentTime,
-							);
-							param.exponentialRampToValueAtTime(value, time);
-							break;
-					}
-				});
-			case "array": {
-				const disposers = output.connections.map(
-					connectToAudioParam(param, context),
-				);
-				return () => {
-					disposers.forEach((dispose) => dispose());
-				};
-			}
-		}
-	};
+export const connectToAudioParam = multiConnect<AudioParam>((param, output) => {
+	param.value = 0;
+	switch (output.type) {
+		case "triggerValue":
+			console.error("Cannot connect a triggerValue to a audioParam");
+			return;
+		case "node":
+			output.node.connect(param);
+			return () => {
+				try {
+					output.node.disconnect(param);
+				} catch {
+					// Ignore errors
+				}
+			};
+		case "emitter":
+			return output.emitter.addListener((event) =>
+				applyAudioParamEvent(param, event),
+			);
+	}
+});
 
-// The port is an array?
-export const connectToArray =
-	(array: Output[]) =>
-	(output: Output): (() => void) => {
-		array.push(output);
-		return () => {
-			const index = array.indexOf(output);
-			if (index !== -1) {
-				array.splice(index, 1);
-			}
-		};
-	};
-
-export const combine =
-	(...array: ((output: Output) => () => void)[]) =>
-	(output: Output) => {
-		const disposers = array.map((fn) => fn(output));
-		return () => {
-			disposers.forEach((dispose) => dispose());
-		};
-	};
+export const connectToTriggerValue = multiConnect<TriggerValue>(
+	(value, output) => {
+		value.set("", 0);
+		if (output.type == "triggerValue") {
+			return value.set(`${Math.random()}`, output.triggerValue);
+		}
+	},
+);

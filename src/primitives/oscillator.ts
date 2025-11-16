@@ -7,6 +7,7 @@ export const oscillator: NodeConfig = {
 		type: "waveform",
 		name: "waveform",
 		label: "Waveform",
+		hidePort: true,
 		controls: [
 			Controls.select({
 				name: "waveform",
@@ -20,17 +21,17 @@ export const oscillator: NodeConfig = {
 				],
 			}),
 		],
-		hidePort: true,
 	},
 	nodeTypeConfig: {
 		type: "oscillator",
 		label: "Oscillator",
+		initialWidth: 150,
 		inputs: (ports) => [
 			ports.waveform({ name: "type" }),
-			ports.frequency(),
-			ports.detune(),
+			ports.audioParam({ name: "frequency", label: "Frequency" }),
+			ports.audioParam({ name: "detune", label: "Detune" }),
 		],
-		outputs: (ports) => [ports.sound()],
+		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
 	},
 	create: ({ audioContext }) => {
 		const oscillator = audioContext.createOscillator();
@@ -44,22 +45,13 @@ export const oscillator: NodeConfig = {
 				type: (data: OscillatorType) => {
 					oscillator.type = data;
 				},
-				frequency: (data: number) => {
-					oscillator.frequency.value = data;
-				},
-				detune: (data: number) => {
-					oscillator.detune.value = data;
-				},
 			},
 			addConnection: {
-				frequency: connectToAudioParam(
-					oscillator.frequency,
-					audioContext,
-				),
-				detune: connectToAudioParam(oscillator.detune, audioContext),
+				frequency: connectToAudioParam(oscillator.frequency),
+				detune: connectToAudioParam(oscillator.detune),
 			},
 			outputs: {
-				sound: makeNodeOutput(oscillator),
+				output: makeNodeOutput(oscillator),
 			},
 		};
 	},

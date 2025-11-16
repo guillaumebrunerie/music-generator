@@ -10,14 +10,21 @@ import { clock } from "./primitives/clock";
 import { filter } from "./primitives/filter";
 import { input } from "./primitives/input";
 import { output } from "./primitives/output";
-import { lfo } from "./primitives/lfo";
-import { knob } from "./primitives/knob";
+import { knobValue } from "./primitives/knobValue";
 import { piano } from "./primitives/piano";
-import { multiply } from "./primitives/multiply";
 import { inputSignal } from "./primitives/inputSignal";
 import { dispatcher } from "./primitives/dispatcher";
 import { sequencer } from "./primitives/sequencer";
 import { delayTrigger } from "./primitives/delayTrigger";
+import { knobNote } from "./primitives/knobNote";
+import { knobDetune } from "./primitives/knobDetune";
+import { knobGain } from "./primitives/knobGain";
+import { knobLFO } from "./primitives/knobLFO";
+import { knobQ } from "./primitives/knobQ";
+import { noteSplitter } from "./primitives/noteSplitter";
+import { inputTrigger } from "./primitives/inputTrigger";
+import { outputSignal } from "./primitives/outputSignal";
+import { knobDuration } from "./primitives/knobDuration";
 
 export type NodeContext = {
 	audioContext: AudioContext;
@@ -46,20 +53,27 @@ export type NodeConfig = {
 export const baseNodeConfigs: Record<string, NodeConfig> = {
 	audioDestination,
 	oscillator,
-	lfo, // Merge with oscillator
 	whiteNoise,
-	gain, // Merge with multiply?
-	multiply,
+	gain,
 	ramp,
 	clock,
 	filter,
 	input,
+	inputTrigger,
 	inputSignal, // Do we need both?
 	output,
+	outputSignal,
 	dispatcher,
 	sequencer,
 	delayTrigger,
 	piano,
-	knob,
-	key, // Kinda useless?
+	knobValue,
+	knobNote,
+	knobDetune,
+	knobGain,
+	knobLFO,
+	knobQ,
+	knobDuration,
+	noteSplitter,
+	key,
 };

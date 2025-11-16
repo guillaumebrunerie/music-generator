@@ -1,9 +1,9 @@
 import { Colors, Controls, FlumeConfig } from "flume";
 
 import type { NodeConfig } from "./nodesConfig";
-import { Slider } from "./Slider";
 import { NoteSlider } from "./Note";
 import { GainSlider } from "./Gain";
+import { DurationSlider } from "./DurationSlider";
 
 export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 	const config = new FlumeConfig();
@@ -26,10 +26,27 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 	});
 
 	config.addPortType({
+		type: "audioParam",
+		name: "audioParam",
+		label: "Audio param",
+		color: Colors.yellow,
+		acceptTypes: [
+			"audioParam",
+			"signal",
+			"value",
+			"frequency",
+			"gain",
+			"sound",
+			"trigger",
+		],
+		inputsType: "multiple",
+	});
+
+	config.addPortType({
 		type: "value",
 		name: "value",
 		label: "Value",
-		color: Colors.purple,
+		color: Colors.yellow,
 		inputsType: "multiple",
 		acceptTypes: ["value", "frequency"],
 		controls: [Controls.number({})],
@@ -57,57 +74,6 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 				defaultValue: 440,
 				render: (frequency, onChange) => (
 					<NoteSlider frequency={frequency} onChange={onChange} />
-				),
-			}),
-		],
-	});
-
-	config.addPortType({
-		type: "detune",
-		name: "detune",
-		label: "Detune",
-		color: Colors.orange,
-		acceptTypes: ["detune", "value", "signal"],
-		controls: [
-			Controls.custom({
-				name: "detune",
-				label: "Detune",
-				defaultValue: 0,
-				render: (value, onChange) => (
-					<Slider
-						label="Detune"
-						min={-1200}
-						max={1200}
-						step={1}
-						render={(d) => `${d} cents`}
-						data={value}
-						onChange={onChange}
-					/>
-				),
-			}),
-		],
-	});
-
-	config.addPortType({
-		type: "lowFrequency",
-		name: "frequency",
-		label: "Frequency",
-		color: Colors.green,
-		controls: [
-			Controls.custom({
-				name: "frequency",
-				label: "Frequency",
-				defaultValue: 10,
-				render: (frequency, onChange) => (
-					<Slider
-						label="Frequency"
-						min={1}
-						max={400}
-						step={1}
-						render={(d) => `${d}Hz`}
-						data={frequency}
-						onChange={onChange}
-					/>
 				),
 			}),
 		],
@@ -144,21 +110,15 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 		controls: [
 			Controls.custom({
 				name: "time",
-				label: "Time (ms)",
-				defaultValue: 1,
-				render: (data, onChange, _1, _2, { inputLabel }) => {
-					return (
-						<Slider
-							label={inputLabel}
-							min={0}
-							max={1}
-							step={0.001}
-							render={(v) => `${Math.round(v * 1000)}ms`}
-							data={data}
-							onChange={onChange}
-						/>
-					);
-				},
+				label: "xxx",
+				defaultValue: 0,
+				render: (duration, onChange, _1, _2, { inputLabel }) => (
+					<DurationSlider
+						label={inputLabel}
+						duration={duration}
+						onChange={onChange}
+					/>
+				),
 			}),
 		],
 		inputsType: "multiple",
@@ -191,14 +151,13 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 				name: "type",
 				label: "Type",
 				options: [
-					{ value: "sound", label: "Sound" },
-					{ value: "value", label: "Value" },
-					{ value: "frequency", label: "Frequency" },
-					{ value: "gain", label: "Gain" },
+					{ value: "signal", label: "Signal" },
 					{ value: "time", label: "Duration" },
+					{ value: "value", label: "Value" },
 					{ value: "trigger", label: "Trigger" },
+					{ value: "audioParam", label: "Audio param" },
 				],
-				defaultValue: "sound",
+				defaultValue: "signal",
 			}),
 		],
 	});

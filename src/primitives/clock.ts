@@ -1,3 +1,4 @@
+import { makeEmitterOutput } from "../connections";
 import { Emitter } from "../emitters";
 import type { NodeConfig } from "../nodesConfig";
 
@@ -5,28 +6,23 @@ export const clock: NodeConfig = {
 	nodeTypeConfig: {
 		type: "clock",
 		label: "Clock",
-		inputs: (ports) => [
-			ports.string({ name: "bpm", label: "BPM" }),
-			ports.time({ name: "duration", label: "Duration" }),
-		],
+		initialWidth: 150,
+		inputs: (ports) => [ports.string({ name: "bpm", label: "BPM" })],
 		outputs: (ports) => [
-			ports.trigger({ name: "keyDown", label: "Key down" }),
-			ports.trigger({ name: "keyUp", label: "Key up" }),
+			ports.trigger({ name: "output", label: "Output" }),
 		],
 	},
 	create: ({ audioContext }) => {
 		let bpm = 120;
-		let duration = 0.1;
-		const listenersDown = new Emitter<{ time: number }>();
-		const listenersUp = new Emitter<{ time: number }>();
+		const output = new Emitter();
 		let timer = 0;
 		const refreshInterval = () => {
 			clearInterval(timer);
 			timer = setInterval(
 				() => {
-					listenersDown.notify({ time: audioContext.currentTime });
-					listenersUp.notify({
-						time: audioContext.currentTime + duration,
+					output.notify({
+						type: "trigger",
+						data: { time: audioContext.currentTime },
 					});
 				},
 				(60 / bpm) * 1000,
@@ -42,14 +38,9 @@ export const clock: NodeConfig = {
 					bpm = parseFloat(newBpm);
 					refreshInterval();
 				},
-				duration: (newDuration: number) => {
-					duration = newDuration;
-					refreshInterval();
-				},
 			},
 			outputs: {
-				keyDown: { type: "emitter", emitter: listenersDown },
-				keyUp: { type: "emitter", emitter: listenersUp },
+				output: makeEmitterOutput(output),
 			},
 		};
 	},

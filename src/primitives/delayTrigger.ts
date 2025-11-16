@@ -1,42 +1,49 @@
 import { Emitter } from "../emitters";
 import type { NodeConfig } from "../nodesConfig";
 import {
-	connectToBoxedValue,
 	connectToEmitter,
+	connectToTriggerValue,
 	makeEmitterOutput,
 } from "../connections";
-import { makeBoxedValue } from "../boxedValue";
+import { makeTriggerValue } from "../triggerValue";
+import type { TriggerEvent } from "../events";
 
 export const delayTrigger: NodeConfig = {
 	nodeTypeConfig: {
 		type: "delayTrigger",
 		label: "Delay trigger",
+		initialWidth: 150,
 		inputs: (ports) => [
-			ports.trigger(),
+			ports.trigger({ name: "input", label: "Input" }),
 			ports.time({ name: "delay", label: "Delay" }),
 		],
-		outputs: (ports) => [ports.trigger()],
+		outputs: (ports) => [
+			ports.trigger({ name: "output", label: "Output" }),
+		],
 	},
 	create: () => {
 		const output = new Emitter();
-		const delay = makeBoxedValue(0);
+		const delay = makeTriggerValue();
 		return {
-			destroy: () => {
-				delay.destroy();
-			},
 			updateControl: {
 				delay: (newDelay: number) => {
-					delay.set(newDelay);
+					delay.set("", newDelay);
 				},
 			},
 			addConnection: {
-				trigger: connectToEmitter(({ time }) => {
-					output.notify({ time: time + delay.get() });
+				input: connectToEmitter(({ type, data }) => {
+					output.notify({
+						type,
+						data: {
+							...data,
+							time: data.time + delay.getTotal(),
+						},
+					} as TriggerEvent);
 				}),
-				delay: connectToBoxedValue(delay),
+				delay: connectToTriggerValue(delay),
 			},
 			outputs: {
-				trigger: makeEmitterOutput(output),
+				output: makeEmitterOutput(output),
 			},
 		};
 	},

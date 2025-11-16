@@ -25,6 +25,7 @@ export const key: NodeConfig = {
 	nodeTypeConfig: {
 		type: "key",
 		label: "Key",
+		initialWidth: 150,
 		inputs: (ports) => [ports.keyCode({ name: "keyCode" })],
 		outputs: (ports) => [
 			ports.trigger({ name: "keyDown", label: "Key down" }),
@@ -33,17 +34,23 @@ export const key: NodeConfig = {
 	},
 	create: ({ audioContext, nested }) => {
 		let code = "KeyC";
-		const listenersDown = new Emitter<{ time: number }>();
+		const listenersDown = new Emitter();
 		const callbackDown = (event: KeyboardEvent) => {
 			if (event.code == code && !event.repeat && !nested) {
-				listenersDown.notify({ time: audioContext.currentTime });
+				listenersDown.notify({
+					type: "trigger",
+					data: { time: audioContext.currentTime },
+				});
 			}
 		};
 		window.addEventListener("keydown", callbackDown);
-		const listenersUp = new Emitter<{ time: number }>();
+		const listenersUp = new Emitter();
 		const callbackUp = (event: KeyboardEvent) => {
 			if (event.code == code && !event.repeat && !nested) {
-				listenersUp.notify({ time: audioContext.currentTime });
+				listenersUp.notify({
+					type: "trigger",
+					data: { time: audioContext.currentTime },
+				});
 			}
 		};
 		window.addEventListener("keyup", callbackUp);

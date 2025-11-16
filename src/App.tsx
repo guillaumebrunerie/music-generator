@@ -153,6 +153,16 @@ export const App = () => {
 		switchNodeGroup(id);
 	};
 
+	const exportAllNodeGroups = () => {
+		const dataStr =
+			"data:text/json;charset=utf-8," +
+			encodeURIComponent(JSON.stringify(nodeGroups, null, 2));
+		const dlAnchorElem = document.createElement("a");
+		dlAnchorElem.setAttribute("href", dataStr);
+		dlAnchorElem.setAttribute("download", "node-groups.json");
+		dlAnchorElem.click();
+	};
+
 	return (
 		<>
 			<header>
@@ -176,6 +186,9 @@ export const App = () => {
 					<button onClick={renameNodeGroup}>Rename node group</button>
 					<button onClick={duplicateNodeGroup}>
 						Duplicate node group
+					</button>
+					<button onClick={exportAllNodeGroups}>
+						Export all node groups
 					</button>
 				</div>
 			</header>

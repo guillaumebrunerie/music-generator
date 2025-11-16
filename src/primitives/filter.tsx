@@ -1,11 +1,10 @@
-import { Colors, Controls } from "flume";
+import { Controls } from "flume";
 import type { NodeConfig } from "../nodesConfig";
 import {
 	connectToAudioNode,
 	connectToAudioParam,
 	makeNodeOutput,
 } from "../connections";
-import { Slider } from "../Slider";
 
 export const filter: NodeConfig = {
 	portTypeConfigs: [
@@ -32,42 +31,37 @@ export const filter: NodeConfig = {
 				}),
 			],
 		},
-		{
-			type: "q",
-			name: "q",
-			label: "Q Factor",
-			color: Colors.orange,
-			controls: [
-				Controls.custom({
-					name: "q",
-					label: "Q Factor",
-					defaultValue: 1,
-					render: (frequency, onChange) => (
-						<Slider
-							label="Q factor"
-							min={0.1}
-							max={40}
-							step={0.1}
-							render={(d) => `${d}`}
-							data={frequency}
-							onChange={onChange}
-						/>
-					),
-				}),
-			],
-		},
 	],
 	nodeTypeConfig: {
 		type: "filter",
 		label: "Filter",
-		inputs: (ports) => [
-			ports.filterType(),
-			ports.frequency(),
-			ports.q(),
-			ports.gain(),
-			ports.sound(),
-		],
-		outputs: (ports) => [ports.sound()],
+		initialWidth: 150,
+		inputs: (ports) => (inputData) => {
+			const filterType = inputData?.filterType?.filterType;
+			const usesQ = [
+				"lowpass",
+				"highpass",
+				"bandpass",
+				"peaking",
+				"notch",
+				"allpass",
+			].includes(filterType);
+			const usesGain = ["lowshelf", "highshelf", "peaking"].includes(
+				filterType,
+			);
+			return [
+				ports.filterType(),
+				ports.audioParam({ name: "frequency", label: "Frequency" }),
+				...(usesQ ?
+					[ports.audioParam({ name: "q", label: "Q Factor" })]
+				:	[]),
+				...(usesGain ?
+					[ports.audioParam({ name: "gain", label: "Gain (dB)" })]
+				:	[]),
+				ports.signal({ name: "input", label: "Input" }),
+			];
+		},
+		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
 	},
 	create: ({ audioContext }) => {
 		const filter = audioContext.createBiquadFilter();
@@ -83,24 +77,15 @@ export const filter: NodeConfig = {
 				filterType: (data: BiquadFilterType) => {
 					filter.type = data;
 				},
-				frequency: (data: number) => {
-					filter.frequency.value = data;
-				},
-				q: (data: number) => {
-					filter.Q.value = data;
-				},
-				gain: (data: number) => {
-					filter.gain.value = data;
-				},
 			},
 			addConnection: {
-				frequency: connectToAudioParam(filter.frequency, audioContext),
-				q: connectToAudioParam(filter.Q, audioContext),
-				gain: connectToAudioParam(filter.gain, audioContext),
-				sound: connectToAudioNode(filter),
+				frequency: connectToAudioParam(filter.frequency),
+				q: connectToAudioParam(filter.Q),
+				gain: connectToAudioParam(filter.gain),
+				input: connectToAudioNode(filter),
 			},
 			outputs: {
-				sound: makeNodeOutput(filter),
+				output: makeNodeOutput(filter),
 			},
 		};
 	},

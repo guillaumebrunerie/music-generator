@@ -1,45 +1,37 @@
-import { makeBoxedValue } from "../boxedValue";
 import type { NodeConfig } from "../nodesConfig";
-import { portForType, portForTypeWithoutControls } from "../utils";
-import { connectToBoxedValue, makeBoxedValueOutput } from "../connections";
+import { portForType } from "../utils";
+import { makeTriggerValueOutput } from "../connections";
 
 export const input: NodeConfig = {
 	nodeTypeConfig: {
 		type: "input",
 		label: "Input",
-		inputs: (ports) => (inputData) => {
-			return [
-				ports.string({ name: "name", label: "Name" }),
-				ports.type(),
-				...portForTypeWithoutControls(ports, inputData.type?.type, {
-					name: "input",
-				}),
-			];
-		},
-		outputs: (ports) => (inputData) => {
-			return [
-				...portForType(ports, inputData.type?.type, {
-					name: "output",
-				}),
-			];
-		},
+		initialWidth: 150,
+		inputs: (ports) => (inputData) => [
+			ports.string({ name: "name", label: "Name" }),
+			ports.type(),
+			...portForType(ports, inputData.type?.type, {
+				name: "input",
+				label: "Input",
+			}),
+		],
+		outputs: (ports) => (inputData) => [
+			...portForType(ports, inputData.type?.type, {
+				name: "output",
+				label: "Output",
+			}),
+		],
 	},
 	create: () => {
-		const value = makeBoxedValue(0);
+		let value = 0;
 		return {
-			destroy: () => {
-				value.destroy();
-			},
 			updateControl: {
 				input: (newValue: number) => {
-					value.set(newValue);
+					value = newValue;
 				},
 			},
-			addConnection: {
-				input: connectToBoxedValue(value),
-			},
 			outputs: {
-				output: makeBoxedValueOutput(value),
+				output: makeTriggerValueOutput(() => value),
 			},
 		};
 	},
