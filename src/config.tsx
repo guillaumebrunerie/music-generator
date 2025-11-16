@@ -133,7 +133,7 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 			Controls.custom({
 				name: "time",
 				label: "xxx",
-				defaultValue: 0,
+				defaultValue: 1,
 				render: (duration, onChange, _1, _2, { inputLabel }) => (
 					<DurationSlider
 						label={inputLabel}

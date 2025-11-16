@@ -35,7 +35,7 @@ export const DurationSlider = ({
 			max={10}
 			label={label}
 			render={durationToString}
-			value={duration}
+			value={duration || 0.001}
 			onChange={onChange}
 		/>
 	);

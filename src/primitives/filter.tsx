@@ -51,7 +51,7 @@ export const filter: NodeConfig = {
 			);
 			return [
 				ports.filterType(),
-				ports.audioParam({ name: "frequency", label: "Frequency" }),
+				ports.note({ name: "frequency", label: "Frequency" }),
 				...(usesQ ?
 					[ports.audioParam({ name: "q", label: "Q Factor" })]
 				:	[]),
@@ -76,6 +76,9 @@ export const filter: NodeConfig = {
 			updateControl: {
 				filterType: (data: BiquadFilterType) => {
 					filter.type = data;
+				},
+				frequency: (frequency: number) => {
+					filter.frequency.value = frequency;
 				},
 			},
 			addConnection: {

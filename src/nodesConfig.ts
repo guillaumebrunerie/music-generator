@@ -25,6 +25,9 @@ import { noteSplitter } from "./primitives/noteSplitter";
 import { inputTrigger } from "./primitives/inputTrigger";
 import { outputSignal } from "./primitives/outputSignal";
 import { knobDuration } from "./primitives/knobDuration";
+import { waveformAnalyser } from "./primitives/waveformAnalyser";
+import { frequencyAnalyser } from "./primitives/frequencyAnalyser";
+import { delay } from "./primitives/delay";
 
 export type NodeContext = {
 	audioContext: AudioContext;
@@ -76,4 +79,7 @@ export const baseNodeConfigs: Record<string, NodeConfig> = {
 	knobDuration,
 	noteSplitter,
 	key,
+	waveformAnalyser,
+	frequencyAnalyser,
+	delay,
 };
