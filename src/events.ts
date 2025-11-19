@@ -12,7 +12,13 @@ type DataByEventType = {
 		time: number;
 		frequency: number;
 	};
-	// Ramp events
+	// Ramp events from Tone.js (incomplete)
+	linearRampTo: {
+		time: number;
+		value: number;
+		duration: number;
+	};
+	// Native ramp events
 	setValueAtTime: {
 		time: number;
 		value: number;

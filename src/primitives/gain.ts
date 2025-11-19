@@ -4,6 +4,7 @@ import {
 	connectToAudioParam,
 	makeNodeOutput,
 } from "../connections";
+import { Gain } from "tone";
 
 export const gain: NodeConfig = {
 	nodeTypeConfig: {
@@ -16,8 +17,8 @@ export const gain: NodeConfig = {
 		],
 		outputs: (ports) => [ports.signal({ name: "output", label: "Output" })],
 	},
-	create: ({ audioContext }) => {
-		const gain = audioContext.createGain();
+	create: () => {
+		const gain = new Gain();
 		return {
 			destroy: () => {
 				gain.disconnect();

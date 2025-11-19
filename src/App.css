@@ -100,6 +100,10 @@ body {
 		background: #1ec8c8;
 	}
 
+	& [data-flume-node-type="inputValue"] {
+		background: #1ec8c8;
+	}
+
 	& [data-flume-node-type="output"] {
 		background: #f2c94c;
 	}

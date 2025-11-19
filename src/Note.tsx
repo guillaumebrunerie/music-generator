@@ -6,7 +6,7 @@ const frequencyToPitchIndex = (frequency: number) => {
 	return Math.round(12 * Math.log2(frequency / 440));
 };
 
-const pitchIndexToFrequency = (pitchIndex: number) => {
+export const pitchIndexToFrequency = (pitchIndex: number) => {
 	return 440 * Math.pow(2, pitchIndex / 12);
 };
 

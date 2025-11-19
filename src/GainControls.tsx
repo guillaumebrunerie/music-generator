@@ -1,4 +1,5 @@
-import { ExponentialSlider } from "./ExponentialSlider";
+import { ExponentialEditableValue } from "./ExponentialEditableValue";
+import { LinearSlider } from "./LinearSlider";
 
 // export const gainDbToGain = (gainDb: number) =>
 // 	Math.round(gainDb) == lowestGainDb ? 0 : Math.pow(10, gainDb / 20);
@@ -31,7 +32,7 @@ const gainToString = (gain: number) => (gain * 100).toFixed(0) + "%";
 // 	);
 // };
 
-export const GainSlider = ({
+export const GainControls = ({
 	gain,
 	onChange,
 	label = "Gain",
@@ -41,18 +42,29 @@ export const GainSlider = ({
 	label?: string;
 }) => {
 	return (
-		<ExponentialSlider
-			baseValue={1}
-			inputFactor={100}
-			factor={10}
-			stepsByFactor={200}
-			min={0.01}
-			max={10}
-			ticks={[0.5, 1, 2]}
-			label={label}
-			render={gainToString}
-			value={gain}
-			onChange={onChange}
-		/>
+		<div>
+			<label style={{ fontSize: "13px" }}>
+				{label}:{" "}
+				<ExponentialEditableValue
+					baseValue={1}
+					inputFactor={100}
+					factor={10}
+					stepsByFactor={200}
+					min={0.01}
+					max={10}
+					render={gainToString}
+					value={gain}
+					onChange={onChange}
+				/>
+			</label>
+			<LinearSlider
+				value={gain}
+				min={0}
+				max={1}
+				step={0.01}
+				render={gainToString}
+				onChange={onChange}
+			/>
+		</div>
 	);
 };

@@ -55,14 +55,10 @@ const initialNodeConfigs = (nodeGroups: Record<Id, NodeGroup>) => {
 	return nodeConfigs;
 };
 
-const newAudioContext = () => {
-	const context = new AudioContext();
-	setContext(context);
-	return context;
-};
+const context = new AudioContext();
+setContext(context);
 
 export const App = () => {
-	const [context] = useState(newAudioContext());
 	const [nodeGroups, setNodeGroups] =
 		useState<Record<Id, NodeGroup>>(getInitialNodeGroups);
 	const [currentNodeGroupId, setCurrentNodeGroupId] = useState<Id | null>(

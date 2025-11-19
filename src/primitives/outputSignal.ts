@@ -1,13 +1,13 @@
+import { Param } from "tone";
 import { connectToAudioParam, makeNodeOutput } from "../connections";
 import type { NodeConfig } from "../nodesConfig";
-import { portForType } from "../utils";
 
 export const outputSignal: NodeConfig = {
 	nodeTypeConfig: {
 		type: "outputSignal",
 		label: "Output signal",
 		initialWidth: 150,
-		inputs: (ports) => (inputData) => [
+		inputs: (ports) => [
 			ports.string({ name: "name", label: "Name" }),
 			ports.type(),
 			ports.audioParam({ name: "input", label: "Input" }),
@@ -30,7 +30,7 @@ export const outputSignal: NodeConfig = {
 				output.disconnect();
 			},
 			addConnection: {
-				input: connectToAudioParam(output.offset),
+				input: connectToAudioParam(new Param(output.offset)),
 			},
 			outputs: {
 				output: makeNodeOutput(output),

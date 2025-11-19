@@ -20,6 +20,7 @@ export const ramp: NodeConfig = {
 				name: "type",
 				label: "Type",
 				options: [
+					// { value: "linearRampTo", label: "Linear ramp to" },
 					{ value: "setValueAtTime", label: "Set value at time" },
 					{ value: "setTargetAtTime", label: "Set target at time" },
 					{
@@ -50,6 +51,12 @@ export const ramp: NodeConfig = {
 		inputs: (ports) => (inputData) => {
 			const getInputs = (rampType: EventType | undefined) => {
 				switch (rampType) {
+					// case "linearRampTo":
+					// 	return [
+					// 		ports.value({ name: "value", label: "Value" }),
+					// 		ports.time({ name: "duration", label: "Duration" }),
+					// 		ports.time({ name: "time", label: "Start time" }),
+					// 	];
 					case "setValueAtTime":
 						return [
 							ports.value({ name: "value", label: "Value" }),
@@ -102,6 +109,7 @@ export const ramp: NodeConfig = {
 			type: "linearRampToValueAtTime",
 		};
 		const value = makeTriggerValue();
+		const time = makeTriggerValue();
 		const duration = makeTriggerValue();
 		const timeConstant = makeTriggerValue();
 		return {
@@ -113,7 +121,10 @@ export const ramp: NodeConfig = {
 					value.set("", newValue);
 				},
 				time: (newTime: number) => {
-					duration.set("", newTime);
+					time.set("", newTime);
+				},
+				duration: (newDuration: number) => {
+					duration.set("", newDuration);
 				},
 				timeConstant: (newTimeConstant: number) => {
 					timeConstant.set("", newTimeConstant);
@@ -127,14 +138,16 @@ export const ramp: NodeConfig = {
 								type: rampType.type,
 								data: {
 									value: value.getTotal(),
-									time: data.time + duration.getTotal(),
+									time: data.time + time.getTotal(),
 									timeConstant: timeConstant.getTotal(),
+									duration: duration.getTotal(),
 								},
 							} as TriggerEvent);
 					}
 				}),
 				value: connectToTriggerValue(value),
-				time: connectToTriggerValue(duration),
+				time: connectToTriggerValue(time),
+				rampDuration: connectToTriggerValue(duration),
 				timeConstant: connectToTriggerValue(timeConstant),
 			},
 			outputs: {

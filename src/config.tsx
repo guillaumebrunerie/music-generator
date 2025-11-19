@@ -2,9 +2,10 @@ import { Colors, Controls, FlumeConfig } from "flume";
 
 import type { NodeConfig } from "./nodesConfig";
 import { NoteSlider } from "./Note";
-import { GainSlider } from "./Gain";
-import { DurationSlider } from "./DurationSlider";
+import { GainControls } from "./GainControls";
+import { DurationControls } from "./DurationControls";
 import { FrequencySlider } from "./FrequencySlider";
+import { QFactorControls } from "./QFactorControls";
 
 export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 	const config = new FlumeConfig();
@@ -111,11 +112,34 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 			Controls.custom({
 				name: "gain",
 				label: "Gain",
-				defaultValue: 0,
+				defaultValue: 0.5,
 				render: (gain, onChange, _1, _2, { inputLabel }) => (
-					<GainSlider
+					<GainControls
 						label={inputLabel}
 						gain={gain}
+						onChange={onChange}
+					/>
+				),
+			}),
+		],
+		inputsType: "multiple",
+	});
+
+	config.addPortType({
+		type: "qFactor",
+		name: "qFactor",
+		label: "Q factor",
+		color: Colors.yellow,
+		acceptTypes: ["gain", "value", "signal"],
+		controls: [
+			Controls.custom({
+				name: "qFactor",
+				label: "Q factor",
+				defaultValue: 0.5,
+				render: (qFactor, onChange, _1, _2, { inputLabel }) => (
+					<QFactorControls
+						label={inputLabel}
+						qFactor={qFactor}
 						onChange={onChange}
 					/>
 				),
@@ -135,7 +159,7 @@ export const getConfig = (nodeConfigs: Record<string, NodeConfig>) => {
 				label: "xxx",
 				defaultValue: 1,
 				render: (duration, onChange, _1, _2, { inputLabel }) => (
-					<DurationSlider
+					<DurationControls
 						label={inputLabel}
 						duration={duration}
 						onChange={onChange}

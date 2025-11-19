@@ -29,6 +29,9 @@ import { waveformAnalyser } from "./primitives/waveformAnalyser";
 import { frequencyAnalyser } from "./primitives/frequencyAnalyser";
 import { delay } from "./primitives/delay";
 import { frequencyShifter } from "./primitives/frequencyShifter";
+import { sequencerTest } from "./primitives/sequencerTest";
+import { inputValue } from "./primitives/inputValue";
+import { pulseOscillator } from "./primitives/pulseOscillator";
 
 export type NodeContext = {
 	audioContext: AudioContext;
@@ -65,6 +68,7 @@ export const baseNodeConfigs: Record<string, NodeConfig> = {
 	input,
 	inputTrigger,
 	inputSignal, // Do we need both?
+	inputValue,
 	output,
 	outputSignal,
 	dispatcher,
@@ -84,4 +88,6 @@ export const baseNodeConfigs: Record<string, NodeConfig> = {
 	frequencyAnalyser,
 	delay,
 	frequencyShifter,
+	sequencerTest,
+	pulseOscillator,
 };

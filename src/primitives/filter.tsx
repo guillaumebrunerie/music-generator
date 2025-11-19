@@ -53,7 +53,7 @@ export const filter: NodeConfig = {
 				ports.filterType(),
 				ports.note({ name: "frequency", label: "Frequency" }),
 				...(usesQ ?
-					[ports.audioParam({ name: "q", label: "Q Factor" })]
+					[ports.qFactor({ name: "qFactor", label: "Q Factor" })]
 				:	[]),
 				...(usesGain ?
 					[ports.audioParam({ name: "gain", label: "Gain (dB)" })]
@@ -80,10 +80,13 @@ export const filter: NodeConfig = {
 				frequency: (frequency: number) => {
 					filter.frequency.value = frequency;
 				},
+				qFactor: (qFactor: number) => {
+					filter.Q.value = qFactor;
+				},
 			},
 			addConnection: {
 				frequency: connectToAudioParam(filter.frequency),
-				q: connectToAudioParam(filter.Q),
+				qFactor: connectToAudioParam(filter.Q),
 				gain: connectToAudioParam(filter.gain),
 				input: connectToAudioNode(filter),
 			},

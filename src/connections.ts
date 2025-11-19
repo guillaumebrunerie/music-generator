@@ -1,7 +1,8 @@
 import type { TriggerValue } from "./triggerValue";
 import type { Emitter } from "./emitters";
 import type { TriggerEvent } from "./events";
-import { connect, type OutputNode } from "tone";
+import { connect, connectSignal, Param, Signal, type OutputNode } from "tone";
+import type { UnitName } from "tone/build/esm/core/type/Units";
 
 // The types of outputs (things that can get out of ports)
 export type Output =
@@ -87,7 +88,10 @@ export const connectToEmitter = multiConnect<(v: TriggerEvent) => void>(
 	},
 );
 
-const applyAudioParamEvent = (param: AudioParam, event: TriggerEvent) => {
+const applyAudioParamEvent = (
+	param: AudioParam | Param<UnitName> | Signal<UnitName>,
+	event: TriggerEvent,
+) => {
 	const { type, data } = event;
 	switch (type) {
 		case "setValueAtTime":
@@ -115,14 +119,16 @@ const applyAudioParamEvent = (param: AudioParam, event: TriggerEvent) => {
 };
 
 // The port is an audio param and can receive both nodes and emitters
-export const connectToAudioParam = multiConnect<AudioParam>((param, output) => {
+export const connectToAudioParam = multiConnect<
+	AudioParam | Param<UnitName> | Signal<UnitName>
+>((param, output) => {
 	param.value = 0;
 	switch (output.type) {
 		case "triggerValue":
 			console.error("Cannot connect a triggerValue to a audioParam");
 			return;
 		case "node":
-			output.node.connect(param);
+			connectSignal(output.node, param);
 			return () => {
 				try {
 					output.node.disconnect(param);

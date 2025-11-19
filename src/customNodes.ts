@@ -12,7 +12,8 @@ export const getNodeConfigFromNodeGroup = (
 		(node) =>
 			node.type === "input" ||
 			node.type == "inputSignal" ||
-			node.type == "inputTrigger",
+			node.type == "inputTrigger" ||
+			node.type == "inputValue",
 	);
 	const outputNodes = nodes.filter(
 		(node) => node.type === "output" || node.type == "outputSignal",
