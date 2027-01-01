@@ -1,0 +1,7 @@
+- Prevent loops
+- Double click to open given node map
+- Alt click to connect destination
+- Alt click on port to make input/output node
+- AD/ADSR/DADSR
+- FM (with beta)
+- Reverb

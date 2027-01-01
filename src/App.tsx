@@ -88,7 +88,7 @@ export const App = () => {
 		[currentNodeGroupId, nodeGroups],
 	);
 
-	const switchNodeGroup = (id: Id) => {
+	const switchNodeGroup = (id: Id | null) => {
 		if (currentNodeGroupId) {
 			nodeConfigs.current[currentNodeGroupId] =
 				getNodeConfigFromNodeGroup(
@@ -151,6 +151,24 @@ export const App = () => {
 		switchNodeGroup(id);
 	};
 
+	const deleteNodeGroup = () => {
+		if (!currentNodeGroupId) {
+			return;
+		}
+		if (!confirm("Are you sure you want to delete this node group?")) {
+			return;
+		}
+		const ids = Object.keys(nodeGroups) as Id[];
+		const index = ids.indexOf(currentNodeGroupId);
+		const newId = ids[index + 1] || ids[index - 1] || null;
+		setNodeGroups((nodeGroups) => {
+			const newNodeGroups = { ...nodeGroups };
+			delete newNodeGroups[currentNodeGroupId];
+			return newNodeGroups;
+		});
+		switchNodeGroup(newId);
+	};
+
 	const exportAllNodeGroups = () => {
 		const dataStr =
 			"data:text/json;charset=utf-8," +
@@ -185,6 +203,7 @@ export const App = () => {
 					<button onClick={duplicateNodeGroup}>
 						Duplicate node group
 					</button>
+					<button onClick={deleteNodeGroup}>Delete node group</button>
 					<button onClick={exportAllNodeGroups}>
 						Export all node groups
 					</button>
