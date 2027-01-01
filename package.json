@@ -10,7 +10,7 @@
 		"preview": "vite preview"
 	},
 	"dependencies": {
-		"flume": "file:../flume",
+		"flume": "github:guillaumebrunerie/flume#multiple-connections",
 		"nanoid": "^5.1.6",
 		"react": "^19.1.1",
 		"react-dom": "^19.1.1",
